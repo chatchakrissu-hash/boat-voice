@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>พูดเพื่อพิมพ์ — BOAT เบิก-บรรณ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --red-600: #dc2626;
+      --red-700: #b91c1c;
+      --red-50: #fef2f2;
+      --red-100: #fee2e2;
+      --rose-200: #fecdd3;
+      --green-600: #16a34a;
+      --green-50: #f0fdf4;
+      --green-200: #bbf7d0;
+      --slate-50: #f8fafc;
+      --slate-100: #f1f5f9;
+      --slate-200: #e2e8f0;
+      --slate-400: #94a3b8;
+      --slate-500: #64748b;
+      --slate-700: #334155;
+      --slate-900: #0f172a;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Sarabun', system-ui, -apple-system, sans-serif;
+      background: linear-gradient(160deg, #fff1f2 0%, #ffffff 55%, #f8fafc 100%);
+      color: var(--slate-900);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 460px;
+      background: #ffffff;
+      border-radius: 22px;
+      border: 1px solid var(--rose-200);
+      box-shadow: 0 18px 40px rgba(220, 38, 38, 0.10), 0 4px 12px rgba(15, 23, 42, 0.05);
+      overflow: hidden;
+    }
+
+    .header {
+      background: linear-gradient(135deg, #c8102e 0%, #ef4444 100%);
+      color: #fff;
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .header-title {
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+
+    .header-sub {
+      font-size: 12px;
+      opacity: 0.92;
+      margin-top: 2px;
+    }
+
+    .lang-toggle {
+      display: inline-flex;
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 999px;
+      padding: 3px;
+      flex-shrink: 0;
+    }
+
+    .lang-btn {
+      border: 0;
+      background: transparent;
+      color: rgba(255, 255, 255, 0.9);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .lang-btn.active {
+      background: #ffffff;
+      color: var(--red-600);
+    }
+
+    .body {
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .mic-area {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 0 4px;
+    }
+
+    .mic-btn {
+      position: relative;
+      width: 78px;
+      height: 78px;
+      border-radius: 50%;
+      border: none;
+      background: linear-gradient(135deg, #dc2626 0%, #ef4444 100%);
+      color: #fff;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 10px 22px rgba(220, 38, 38, 0.30);
+      transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.2s ease;
+    }
+
+    .mic-btn:hover { transform: scale(1.04); }
+    .mic-btn:active { transform: scale(0.96); }
+    .mic-btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+
+    .mic-btn.listening {
+      background: linear-gradient(135deg, #b91c1c 0%, #dc2626 100%);
+      animation: pulse-ring 1.4s infinite;
+    }
+
+    .mic-btn.success {
+      background: linear-gradient(135deg, #16a34a 0%, #22c55e 100%);
+      box-shadow: 0 10px 22px rgba(22, 163, 74, 0.30);
+      animation: none;
+    }
+
+    @keyframes pulse-ring {
+      0%   { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.55); }
+      70%  { box-shadow: 0 0 0 18px rgba(220, 38, 38, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0); }
+    }
+
+    .status {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--slate-700);
+      text-align: center;
+      min-height: 20px;
+    }
+
+    .status.listening { color: var(--red-600); }
+    .status.success { color: var(--green-600); }
+    .status.error { color: #b91c1c; }
+
+    .alert {
+      display: none;
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 12.5px;
+      line-height: 1.45;
+      border: 1px solid var(--red-100);
+      background: var(--red-50);
+      color: #991b1b;
+    }
+
+    .alert.show { display: block; }
+    .alert.ok {
+      border-color: var(--green-200);
+      background: var(--green-50);
+      color: #166534;
+    }
+
+    .textarea-wrap {
+      position: relative;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 108px;
+      resize: vertical;
+      border: 1.5px solid var(--slate-200);
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-family: inherit;
+      font-size: 15px;
+      line-height: 1.5;
+      color: var(--slate-900);
+      background: var(--slate-50);
+      outline: none;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    textarea:focus {
+      border-color: var(--red-600);
+      background: #fff;
+    }
+
+    .interim-preview {
+      font-size: 12px;
+      color: var(--slate-500);
+      min-height: 16px;
+      margin-top: 4px;
+      padding: 0 4px;
+    }
+
+    .options-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      background: var(--slate-50);
+      border: 1px solid var(--slate-200);
+      border-radius: 12px;
+      font-size: 12.5px;
+    }
+
+    .switch-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+      color: var(--slate-700);
+      font-weight: 600;
+      user-select: none;
+    }
+
+    .switch-label input {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--red-600);
+      cursor: pointer;
+    }
+
+    .mode-pills {
+      display: inline-flex;
+      background: var(--slate-200);
+      border-radius: 8px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .mode-pill {
+      border: 0;
+      background: transparent;
+      color: var(--slate-700);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .mode-pill.active {
+      background: #fff;
+      color: var(--red-600);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+    }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn {
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      border-radius: 12px;
+      padding: 11px 14px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-secondary {
+      background: var(--slate-100);
+      color: var(--slate-700);
+      border-color: var(--slate-200);
+      flex: 0 0 auto;
+    }
+
+    .btn-secondary:hover { background: var(--slate-200); }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+      color: #fff;
+      flex: 1 1 auto;
+      box-shadow: 0 6px 14px rgba(37, 99, 235, 0.22);
+    }
+
+    .btn-primary:hover { filter: brightness(1.05); }
+    .btn-primary:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; }
+
+    .hints {
+      font-size: 11px;
+      color: var(--slate-400);
+      text-align: center;
+      line-height: 1.4;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="header">
+      <div>
+        <div class="header-title">พูดเพื่อพิมพ์ — BOAT เบิก-บรรณ</div>
+        <div class="header-sub" id="field-label">ช่องข้อความ</div>
+      </div>
+      <div class="lang-toggle" role="group" aria-label="เลือกภาษา">
+        <button type="button" class="lang-btn active" id="lang-th" data-lang="th-TH">ไทย</button>
+        <button type="button" class="lang-btn" id="lang-en" data-lang="en-US">EN</button>
+      </div>
+    </div>
+
+    <div class="body">
+      <div class="mic-area">
+        <button type="button" id="mic-btn" class="mic-btn" aria-label="เริ่มหรือหยุดฟังเสียง">
+          <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="9" y="2" width="6" height="12" rx="3"></rect>
+            <path d="M5 10v1a7 7 0 0 0 14 0v-1"></path>
+            <line x1="12" y1="18" x2="12" y2="22"></line>
+            <line x1="8" y1="22" x2="16" y2="22"></line>
+          </svg>
+        </button>
+        <div id="status" class="status">กำลังเตรียมไมโครโฟน...</div>
+      </div>
+
+      <div id="alert-box" class="alert" role="alert"></div>
+
+      <div class="textarea-wrap">
+        <textarea id="transcript" placeholder="ข้อความที่พูดจะปรากฏที่นี่... สามารถแก้ไขได้ก่อนส่ง"></textarea>
+        <div id="interim" class="interim-preview"></div>
+      </div>
+
+      <div class="options-row">
+        <label class="switch-label">
+          <input type="checkbox" id="autosend-toggle">
+          <span>ส่งอัตโนมัติเมื่อพูดจบ</span>
+        </label>
+        <div class="mode-pills" role="group" aria-label="โหมดการวางข้อความ">
+          <button type="button" class="mode-pill active" id="mode-replace" data-mode="replace">แทนที่</button>
+          <button type="button" class="mode-pill" id="mode-append" data-mode="append">ต่อท้าย</button>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="btn btn-secondary" id="clear-btn">ล้าง</button>
+        <button type="button" class="btn btn-secondary" id="close-btn">ปิด</button>
+        <button type="button" class="btn btn-primary" id="send-btn">ส่งข้อความเข้าช่อง</button>
+      </div>
+
+      <div class="hints">
+        Space (นอกกล่องข้อความ): เริ่ม/หยุดไมค์ &nbsp;•&nbsp; Ctrl+Enter: ส่ง &nbsp;•&nbsp; Esc: ปิดหน้าต่าง
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEYS = {
+        lang: 'boat_voice_lang',
+        autosend: 'boat_voice_autosend'
+      };
+
+      const params = new URLSearchParams(window.location.search);
+      const targetField = params.get('field') || '';
+      const targetLabel = params.get('label') || (targetField ? `ช่อง: ${targetField}` : 'โหมดทดสอบ / คัดลอกข้อความ');
+      const nonce = params.get('nonce') || '';
+      const paramMode = params.get('mode') === 'append' ? 'append' : 'replace';
+      const paramAutoSend = params.get('autosend');
+
+      const elFieldLabel = document.getElementById('field-label');
+      const elMicBtn = document.getElementById('mic-btn');
+      const elStatus = document.getElementById('status');
+      const elAlert = document.getElementById('alert-box');
+      const elTranscript = document.getElementById('transcript');
+      const elInterim = document.getElementById('interim');
+      const elAutoSend = document.getElementById('autosend-toggle');
+      const elModeReplace = document.getElementById('mode-replace');
+      const elModeAppend = document.getElementById('mode-append');
+      const elLangTh = document.getElementById('lang-th');
+      const elLangEn = document.getElementById('lang-en');
+      const elClearBtn = document.getElementById('clear-btn');
+      const elCloseBtn = document.getElementById('close-btn');
+      const elSendBtn = document.getElementById('send-btn');
+
+      elFieldLabel.textContent = targetLabel;
+
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+      let currentLang = safeGetStorage(STORAGE_KEYS.lang) || 'th-TH';
+      if (currentLang !== 'th-TH' && currentLang !== 'en-US') currentLang = 'th-TH';
+
+      let currentMode = paramMode;
+      let autoSend = true;
+      if (paramAutoSend === '0') {
+        autoSend = false;
+      } else if (paramAutoSend === '1') {
+        autoSend = true;
+      } else {
+        const savedAuto = safeGetStorage(STORAGE_KEYS.autosend);
+        if (savedAuto === '0') autoSend = false;
+        if (savedAuto === '1') autoSend = true;
+      }
+
+      let recognition = null;
+      let isListening = false;
+      let manualStop = false;
+      let committed = false;
+      let gotFinalInSession = false;
+      let sessionFinalBuffer = '';
+
+      function safeGetStorage(k) {
+        try { return localStorage.getItem(k); } catch (_) { return null; }
+      }
+
+      function safeSetStorage(k, v) {
+        try { localStorage.setItem(k, v); } catch (_) {}
+      }
+
+      function setStatus(text, kind) {
+        elStatus.textContent = text;
+        elStatus.className = 'status' + (kind ? ' ' + kind : '');
+      }
+
+      function showAlert(text, isOk) {
+        elAlert.textContent = text;
+        elAlert.className = 'alert show' + (isOk ? ' ok' : '');
+      }
+
+      function hideAlert() {
+        elAlert.className = 'alert';
+        elAlert.textContent = '';
+      }
+
+      function updateLangUI() {
+        elLangTh.classList.toggle('active', currentLang === 'th-TH');
+        elLangEn.classList.toggle('active', currentLang === 'en-US');
+      }
+
+      function updateModeUI() {
+        elModeReplace.classList.toggle('active', currentMode === 'replace');
+        elModeAppend.classList.toggle('active', currentMode === 'append');
+      }
+
+      function updateAutoSendUI() {
+        elAutoSend.checked = autoSend;
+      }
+
+      function appendText(base, addition) {
+        const a = (base || '').trim();
+        const b = (addition || '').trim();
+        if (!a) return b;
+        if (!b) return a;
+        return a + ' ' + b;
+      }
+
+      function buildRecognition() {
+        const rec = new SpeechRec();
+        rec.lang = currentLang;
+        rec.interimResults = true;
+        rec.maxAlternatives = 1;
+        rec.continuous = !autoSend;
+
+        rec.onstart = function () {
+          isListening = true;
+          manualStop = false;
+          gotFinalInSession = false;
+          sessionFinalBuffer = '';
+          elMicBtn.classList.add('listening');
+          elMicBtn.classList.remove('success');
+          hideAlert();
+          setStatus(
+            currentLang === 'th-TH'
+              ? 'กำลังฟังเสียงภาษาไทย... พูดได้เลยครับ'
+              : 'Listening (English)...',
+            'listening'
+          );
+        };
+
+        rec.onresult = function (event) {
+          let interim = '';
+          let newFinal = '';
+          for (let i = event.resultIndex; i < event.results.length; i++) {
+            const res = event.results[i];
+            const piece = (res[0] && res[0].transcript) ? res[0].transcript : '';
+            if (res.isFinal) {
+              newFinal += piece;
+            } else {
+              interim += piece;
+            }
+          }
+          if (newFinal.trim()) {
+            gotFinalInSession = true;
+            if (autoSend) {
+              sessionFinalBuffer = appendText(sessionFinalBuffer, newFinal);
+              elTranscript.value = sessionFinalBuffer;
+            } else {
+              elTranscript.value = appendText(elTranscript.value, newFinal);
+            }
+          }
+          elInterim.textContent = interim ? ('กำลังพิมพ์: ' + interim) : '';
+        };
+
+        rec.onerror = function (event) {
+          const err = event && event.error ? event.error : 'unknown';
+          if (err === 'aborted') return;
+          if (err === 'not-allowed' || err === 'service-not-allowed') {
+            showAlert('ไม่ได้รับสิทธิ์ใช้ไมโครโฟน กรุณากดอนุญาต (Allow) ที่ไอคอนรูปกุญแจ/ไมค์บนแถบที่อยู่ แล้วกดปุ่มไมค์อีกครั้ง');
+            setStatus('กดปุ่มไมค์เพื่ออนุญาตและเริ่มพูด', 'error');
+          } else if (err === 'no-speech') {
+            setStatus('ไม่ได้ยินเสียงพูด แตะปุ่มไมค์เพื่อลองอีกครั้ง', '');
+          } else if (err === 'audio-capture') {
+            showAlert('ไม่พบไมโครโฟนบนอุปกรณ์นี้ กรุณาตรวจสอบการเชื่อมต่อไมค์');
+            setStatus('ไม่พบไมโครโฟน', 'error');
+          } else if (err === 'network') {
+            showAlert('เชื่อมต่อบริการรู้จำเสียงไม่สำเร็จ กรุณาตรวจสอบอินเทอร์เน็ตแล้วลองใหม่');
+            setStatus('เครือข่ายขัดข้อง', 'error');
+          } else {
+            showAlert('เกิดข้อผิดพลาดจากไมโครโฟน: ' + err);
+            setStatus('แตะไมค์เพื่อลองอีกครั้ง', 'error');
+          }
+        };
+
+        rec.onend = function () {
+          isListening = false;
+          elMicBtn.classList.remove('listening');
+          elInterim.textContent = '';
+          const textNow = elTranscript.value.trim();
+
+          if (committed) return;
+
+          if (autoSend && gotFinalInSession && !manualStop && textNow) {
+            commitText(textNow);
+            return;
+          }
+
+          if (textNow) {
+            setStatus('หยุดฟังแล้ว — ตรวจสอบข้อความแล้วกดส่งได้เลย', '');
+          } else if (!elAlert.classList.contains('show')) {
+            setStatus('แตะปุ่มไมค์เพื่อเริ่มพูด', '');
+          }
+        };
+
+        return rec;
+      }
+
+      function startListening() {
+        if (!SpeechRec || isListening) return;
+        committed = false;
+        try {
+          recognition = buildRecognition();
+          recognition.start();
+        } catch (err) {
+          setStatus('กดปุ่มไมค์เพื่ออนุญาตและเริ่มพูด', '');
+        }
+      }
+
+      function stopListening(isManual) {
+        manualStop = !!isManual;
+        if (recognition && isListening) {
+          try { recognition.stop(); } catch (_) {}
+        }
+      }
+
+      function copyFallback(text) {
+        const finishCopyMsg = function () {
+          showAlert('ไม่พบหน้าต่าง BOAT เบิก-บรรณ ต้นทาง — คัดลอกข้อความไว้ให้แล้ว กด Ctrl+V วางได้เลยครับ', true);
+          setStatus('คัดลอกข้อความเรียบร้อยแล้ว', 'success');
+          elMicBtn.classList.add('success');
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(finishCopyMsg).catch(function () {
+            elTranscript.select();
+            try { document.execCommand('copy'); } catch (_) {}
+            finishCopyMsg();
+          });
+        } else {
+          elTranscript.select();
+          try { document.execCommand('copy'); } catch (_) {}
+          finishCopyMsg();
+        }
+      }
+
+      function commitText(rawText) {
+        const text = (rawText !== undefined ? rawText : elTranscript.value).trim();
+        if (!text) {
+          showAlert('ยังไม่มีข้อความให้ส่ง กรุณาพูดหรือพิมพ์ข้อความก่อนครับ');
+          return;
+        }
+        committed = true;
+        if (isListening) stopListening(true);
+
+        if (window.opener && !window.opener.closed) {
+          try {
+            window.opener.postMessage({
+              type: 'BOAT_VOICE_COMMIT',
+              field: targetField,
+              text: text,
+              mode: currentMode,
+              nonce: nonce
+            }, '*');
+            elMicBtn.classList.add('success');
+            setStatus('ส่งข้อความเข้าช่องเรียบร้อยแล้ว!', 'success');
+            showAlert('ส่งเรียบร้อย: "' + (text.length > 80 ? text.slice(0, 80) + '…' : text) + '"', true);
+            setTimeout(function () {
+              try { window.close(); } catch (_) {}
+            }, 450);
+            return;
+          } catch (e) {
+            committed = false;
+            copyFallback(text);
+            return;
+          }
+        }
+
+        copyFallback(text);
+      }
+
+      updateLangUI();
+      updateModeUI();
+      updateAutoSendUI();
+
+      if (!SpeechRec) {
+        elMicBtn.disabled = true;
+        setStatus('เบราว์เซอร์นี้ไม่รองรับการสั่งงานด้วยเสียง', 'error');
+        showAlert('กรุณาเปิดใช้งานด้วย Google Chrome หรือ Microsoft Edge บนคอมพิวเตอร์ (หรือพิมพ์ในช่องแล้วกดส่ง/คัดลอกแทน)');
+      } else {
+        setTimeout(startListening, 180);
+      }
+
+      elMicBtn.addEventListener('click', function () {
+        if (isListening) {
+          stopListening(true);
+        } else {
+          startListening();
+        }
+      });
+
+      elSendBtn.addEventListener('click', function () {
+        commitText();
+      });
+
+      elClearBtn.addEventListener('click', function () {
+        elTranscript.value = '';
+        elInterim.textContent = '';
+        sessionFinalBuffer = '';
+        hideAlert();
+        elTranscript.focus();
+      });
+
+      elCloseBtn.addEventListener('click', function () {
+        if (isListening) stopListening(true);
+        window.close();
+      });
+
+      [elLangTh, elLangEn].forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const next = btn.getAttribute('data-lang');
+          if (next === currentLang) return;
+          currentLang = next;
+          safeSetStorage(STORAGE_KEYS.lang, currentLang);
+          updateLangUI();
+          if (isListening) {
+            stopListening(true);
+            setTimeout(startListening, 250);
+          }
+        });
+      });
+
+      [elModeReplace, elModeAppend].forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          currentMode = btn.getAttribute('data-mode');
+          updateModeUI();
+        });
+      });
+
+      elAutoSend.addEventListener('change', function () {
+        autoSend = elAutoSend.checked;
+        if (paramAutoSend === null) {
+          safeSetStorage(STORAGE_KEYS.autosend, autoSend ? '1' : '0');
+        }
+        if (isListening) {
+          stopListening(true);
+          setTimeout(startListening, 250);
+        }
+      });
+
+      document.addEventListener('keydown', function (e) {
+        const inTextarea = document.activeElement === elTranscript;
+        if (e.key === 'Escape') {
+          if (isListening) stopListening(true);
+          window.close();
+        } else if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+          e.preventDefault();
+          commitText();
+        } else if (e.key === 'Enter' && !inTextarea && document.activeElement.tagName !== 'BUTTON') {
+          e.preventDefault();
+          commitText();
+        } else if (e.code === 'Space' && !inTextarea && document.activeElement.tagName !== 'BUTTON') {
+          e.preventDefault();
+          if (isListening) stopListening(true);
+          else startListening();
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
